@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  windows-app:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Build
+        working-directory: windows/PenLink
+        run: dotnet build -c Release
+      - name: Self-test (wire format, pairing, native struct sizes)
+        working-directory: windows/PenLink
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Recurse -Filter PenLink.exe bin/Release | Select-Object -First 1
+          & $exe.FullName --selftest | Write-Output
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+  android-app:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Unit tests, lint and release build
+        working-directory: android
+        run: ./gradlew testDebugUnitTest lintRelease assembleRelease --console=plain
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: penlink-android-ci
+          path: android/app/build/outputs/apk/release/app-release.apk
