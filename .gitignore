@@ -1,0 +1,22 @@
+# Android / Gradle
+.gradle/
+build/
+local.properties
+*.apk
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+
+# Local tooling
+.code-review-graph/
+
+# Release signing (never commit)
+keystore.properties
+*.jks
+*.keystore
+
+# Release output
+dist/

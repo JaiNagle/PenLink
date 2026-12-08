@@ -1,0 +1,17 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- stroke the pen is drawing -->
+    <path android:pathData="M30,80 C38,72 46,84 54,78 S66,70 74,76"
+        android:strokeColor="@android:color/system_accent1_600"
+        android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000"/>
+    <!-- pen body -->
+    <path android:pathData="M66,28 L80,42 L50,72 L36,58 Z"
+        android:fillColor="@android:color/system_accent1_700"/>
+    <!-- pen cap band -->
+    <path android:pathData="M66,28 L80,42 L74,48 L60,34 Z"
+        android:fillColor="@android:color/system_accent2_400"/>
+    <!-- nib -->
+    <path android:pathData="M36,58 L50,72 L32,76 Z"
+        android:fillColor="@android:color/system_accent1_900"/>
+</vector>

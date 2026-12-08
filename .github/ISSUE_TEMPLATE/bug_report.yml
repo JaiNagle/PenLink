@@ -1,0 +1,46 @@
+name: Bug report
+description: Something isn't working
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options: [USB cable, Wi-Fi]
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Phone model and Android version
+      placeholder: e.g. Galaxy S24 Ultra, Android 16
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: e.g. Windows 11 24H2
+  - type: input
+    id: app
+    attributes:
+      label: Drawing app (if relevant)
+      placeholder: e.g. Krita 5.3
+  - type: input
+    id: version
+    attributes:
+      label: PenLink version
+      description: Shown at the bottom of the PC window and in the phone's Settings
+  - type: textarea
+    id: log
+    attributes:
+      label: PC log
+      description: PC window → Open log folder → attach or paste penlink.log
+      render: text
