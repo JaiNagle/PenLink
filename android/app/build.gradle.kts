@@ -34,6 +34,8 @@ android {
                 storePassword = keystoreProps.getProperty("storePassword")
                 keyAlias = keystoreProps.getProperty("keyAlias")
                 keyPassword = keystoreProps.getProperty("keyPassword")
+                // v3 signing allows rotating to a new key later without breaking updates.
+                enableV3Signing = true
             }
         }
     }
