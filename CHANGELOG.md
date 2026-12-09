@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- **Phone app:** new app ID `io.github.jainagle.penlink`, ready for app stores. Android treats this as a different app, so if you installed 1.0.0, uninstall it first. Your settings start fresh.
+- No change to how PenLink works. The PC app is unchanged apart from its version number.
+
 ## 1.0.0
 
 First public release.

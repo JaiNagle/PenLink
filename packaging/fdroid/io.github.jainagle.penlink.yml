@@ -1,5 +1,5 @@
 # Draft build recipe for F-Droid (submit to https://gitlab.com/fdroid/fdroiddata
-# as metadata/com.penlink.yml). F-Droid builds the app itself from the tag.
+# as metadata/io.github.jainagle.penlink.yml). F-Droid builds the app itself from the tag.
 Categories:
   - Connectivity
   - Graphics
@@ -15,14 +15,14 @@ RepoType: git
 Repo: https://github.com/JaiNagle/PenLink.git
 
 Builds:
-  - versionName: 1.0.0
-    versionCode: 3
-    commit: v1.0.0
+  - versionName: 1.0.1
+    versionCode: 4
+    commit: v1.0.1
     subdir: android/app
     gradle:
       - yes
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: 1.0.0
-CurrentVersionCode: 3
+CurrentVersion: 1.0.1
+CurrentVersionCode: 4

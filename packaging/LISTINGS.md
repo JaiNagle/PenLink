@@ -32,7 +32,7 @@ wingetcreate update JaiNagle.PenLink --version 1.1.0 --urls https://github.com/J
 
 IzzyOnDroid takes the signed APK straight from GitHub Releases and reads the store text and screenshots from [`fastlane/metadata/android/en-US/`](../fastlane/metadata/android/en-US/).
 
-1. Open an issue at <https://gitlab.com/IzzyOnDroid/repo/-/issues> using the **"App inclusion request"** template, with the repository link and the package name `com.penlink`.
+1. Open an issue at <https://gitlab.com/IzzyOnDroid/repo/-/issues> using the **"App inclusion request"** template, with the repository link and the package name `io.github.jainagle.penlink`.
 2. Answer any follow-up questions. Izzy checks that the app has no trackers or proprietary libraries. PenLink has neither.
 
 ## F-Droid (main open-source store)
@@ -40,10 +40,10 @@ IzzyOnDroid takes the signed APK straight from GitHub Releases and reads the sto
 F-Droid builds the app from source and signs it with **its own key**. So the F-Droid build and the GitHub build can't update each other. Users must pick one source, which is normal for F-Droid apps.
 
 1. Fork <https://gitlab.com/fdroid/fdroiddata>.
-2. Add [`fdroid/com.penlink.yml`](fdroid/com.penlink.yml) as `metadata/com.penlink.yml`.
-3. Run `fdroid lint com.penlink` and `fdroid build com.penlink`. The [F-Droid quick start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/) explains how, and a Docker image makes it easier on Windows. Then open a merge request.
+2. Add [`fdroid/io.github.jainagle.penlink.yml`](fdroid/io.github.jainagle.penlink.yml) as `metadata/io.github.jainagle.penlink.yml`.
+3. Run `fdroid lint io.github.jainagle.penlink` and `fdroid build io.github.jainagle.penlink`. The [F-Droid quick start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/) explains how, and a Docker image makes it easier on Windows. Then open a merge request.
 
-The store text comes from `fastlane/metadata/` in this repository. It isn't in the `v1.0.0` tag, so it appears from the next tagged release.
+The recipe builds the `v1.0.1` tag, which is the first version with the app ID `io.github.jainagle.penlink` and the store text in `fastlane/metadata/`. Publish that release before submitting to IzzyOnDroid or F-Droid. Version 1.0.0 used the old ID `com.penlink` and must not be listed.
 
 ## Updating the metadata for a new release
 

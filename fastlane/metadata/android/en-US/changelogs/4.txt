@@ -1,0 +1,1 @@
+New app ID (io.github.jainagle.penlink) ready for app stores. If you installed 1.0.0, uninstall it first: this version installs as a separate app.

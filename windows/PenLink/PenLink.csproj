@@ -15,7 +15,7 @@
     <ApplicationIcon>penlink.ico</ApplicationIcon>
 
     <!-- Version shown in the window, the exe's properties and the log -->
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <Product>PenLink</Product>
     <Description>Use an Android phone with a stylus as a drawing tablet</Description>
     <Copyright>© 2026 PenLink contributors. Licensed under GPL-3.0-or-later.</Copyright>
