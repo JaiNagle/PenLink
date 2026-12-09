@@ -224,7 +224,22 @@ public sealed class MainWindow : Form
             : _app.WifiError
               ?? (_app.WifiConnected ? $"Connected to {_app.WifiPeer} · {_app.PacketsPerSecond} updates/s"
               : _app.WifiWrongCode ? "A phone tried to connect with a different code. Enter the code above in the phone app."
-              : "On your phone, choose Wi-Fi and enter this code. The phone and PC must be on the same network.");
+              : "On your phone, choose Wi-Fi and enter this code. The phone and PC must be on the same network."
+                + AddressHint());
+    }
+
+    private string? _addresses;
+    private DateTime _addressesAt;
+
+    // "This PC's address" line, so people can type it on the phone if it can't find the PC.
+    private string AddressHint()
+    {
+        if (_addresses == null || DateTime.UtcNow - _addressesAt > TimeSpan.FromSeconds(10))
+        {
+            _addresses = string.Join(" or ", LocalAddresses.Lan());
+            _addressesAt = DateTime.UtcNow;
+        }
+        return _addresses.Length == 0 ? "" : $"\nIf the phone can't find this PC, enter its address in the phone's Settings: {_addresses}";
     }
 
     // ---- actions ----
@@ -299,6 +314,39 @@ public sealed class MainWindow : Form
     }
 }
 
+public static class LocalAddresses
+{
+    /// <summary>
+    /// IPv4 addresses of the PC's real network connections (those with a router), skipping
+    /// VPNs, virtual machines and other virtual adapters, which a phone can't reach.
+    /// </summary>
+    public static List<string> Lan()
+    {
+        var result = new List<string>();
+        try
+        {
+            foreach (var nif in System.Net.NetworkInformation.NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (nif.OperationalStatus != System.Net.NetworkInformation.OperationalStatus.Up) continue;
+                if (nif.NetworkInterfaceType is not (System.Net.NetworkInformation.NetworkInterfaceType.Wireless80211
+                    or System.Net.NetworkInformation.NetworkInterfaceType.Ethernet
+                    or System.Net.NetworkInformation.NetworkInterfaceType.GigabitEthernet)) continue;
+                string desc = nif.Description;
+                if (new[] { "Virtual", "VPN", "Tailscale", "WireGuard", "NordLynx", "TAP-", "Hyper-V", "VMware", "Loopback" }
+                    .Any(w => desc.Contains(w, StringComparison.OrdinalIgnoreCase))) continue;
+                var props = nif.GetIPProperties();
+                if (!props.GatewayAddresses.Any(g => g.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork
+                                                    && !g.Address.Equals(System.Net.IPAddress.Any))) continue;
+                foreach (var a in props.UnicastAddresses)
+                    if (a.Address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+                        result.Add(a.Address.ToString());
+            }
+        }
+        catch (System.Net.NetworkInformation.NetworkInformationException) { }
+        return result;
+    }
+}
+
 public static class SetupGuide
 {
     public const string Text =
@@ -311,8 +359,9 @@ public static class SetupGuide
         "Wi-Fi:\n" +
         "2. Make sure the phone and PC are on the same network.\n" +
         "3. Open PenLink on the phone, choose Wi-Fi and enter the pairing code shown in this window.\n" +
-        "4. If Windows asks whether PenLink may use the network, allow it.\n" +
-        "If the phone keeps searching: VPN apps (NordVPN, etc.) and guest or public Wi-Fi often stop devices seeing each other. Turn on the VPN's \"allow local network\" option, or use USB.\n\n" +
+        "4. If Windows asks whether PenLink may use the network, allow it. If the phone asks to find \"Nearby devices\", allow that too.\n" +
+        "If the phone keeps searching: enter this PC's address (shown in the Wi-Fi section of this window) in the phone app under Settings → PC address. " +
+        "VPN apps (NordVPN, etc.) and guest or public Wi-Fi can also stop devices seeing each other. Turn on the VPN's \"allow local network\" option, or use USB.\n\n" +
         "In your drawing app, use Windows Ink for the pen (in Krita: Settings → Configure Krita → Tablet settings → Windows 8+ Pointer Input).";
 
     public static void Show(IWin32Window owner) =>

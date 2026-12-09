@@ -113,8 +113,11 @@ public sealed class UdpReceiver : IDisposable
     private bool _haveSeq;
     private DateTime _lastPacket;
 
-    // Nonce handed out in the latest discovery reply to each phone address.
-    private readonly Dictionary<IPAddress, byte[]> _nonces = new();
+    // Nonces handed out in recent discovery replies to each phone address, newest first.
+    // A phone may ask more than once (several broadcast addresses) and sign with any of
+    // the answers, so a few are kept; the one that verifies is then tried first.
+    private readonly Dictionary<IPAddress, List<byte[]>> _nonces = new();
+    private const int NoncesKept = 4;
     // Failed tags per address, so a device guessing codes gets ignored for a while.
     private readonly Dictionary<IPAddress, (int count, DateTime since, DateTime lastReply)> _failures = new();
 
@@ -158,9 +161,7 @@ public sealed class UdpReceiver : IDisposable
             catch (ObjectDisposedException) { return; }
             catch (SocketException) { if (_data == null) return; continue; }
 
-            byte[]? nonce;
-            lock (_nonces) _nonces.TryGetValue(any.Address, out nonce);
-            if (nonce == null || !Protocol.TryVerify(_key(), nonce, datagram, out var msg))
+            if (!TryVerifyFrom(any.Address, datagram, out var msg))
             {
                 RejectFrom(any);
                 continue;
@@ -179,6 +180,27 @@ public sealed class UdpReceiver : IDisposable
             var reply = _session.Handle(msg, AcceptSeq);
             if (reply != null) Send(reply);
         }
+    }
+
+    private bool TryVerifyFrom(IPAddress from, byte[] datagram, out ReadOnlySpan<byte> msg)
+    {
+        msg = default;
+        byte[][] candidates;
+        lock (_nonces)
+        {
+            if (!_nonces.TryGetValue(from, out var list)) return false;
+            candidates = list.ToArray();
+        }
+        var key = _key();
+        foreach (var nonce in candidates)
+        {
+            if (!Protocol.TryVerify(key, nonce, datagram, out msg)) continue;
+            if (nonce != candidates[0])
+                lock (_nonces)
+                    if (_nonces.TryGetValue(from, out var list) && list.Remove(nonce)) list.Insert(0, nonce);
+            return true;
+        }
+        return false;
     }
 
     private void RejectFrom(IPEndPoint from)
@@ -223,7 +245,12 @@ public sealed class UdpReceiver : IDisposable
 
             // A fresh nonce per discovery, so packets recorded in an earlier session can't be replayed.
             var nonce = System.Security.Cryptography.RandomNumberGenerator.GetBytes(Protocol.NonceSize);
-            lock (_nonces) _nonces[any.Address] = nonce;
+            lock (_nonces)
+            {
+                if (!_nonces.TryGetValue(any.Address, out var list)) _nonces[any.Address] = list = new List<byte[]>();
+                list.Insert(0, nonce);
+                if (list.Count > NoncesKept) list.RemoveRange(NoncesKept, list.Count - NoncesKept);
+            }
             var reply = Protocol.DiscoveryReply(Protocol.Port, nonce);
             try { _discovery.Send(reply, reply.Length, any); } catch (SocketException) { }
         }

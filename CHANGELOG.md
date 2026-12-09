@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- **Fixed: Wi-Fi didn't connect on Android 17.** Android 17 needs the "Nearby devices" permission to reach other devices on the network. The phone app now asks for it in Wi-Fi mode, and says so if it isn't allowed.
+- Phone app: finds the PC more reliably. It tries the PC it found last time first, then the network's own broadcast address, then the general one.
+- Phone app: says "PC not found" instead of "Searching" forever when there's no answer.
+- PC app: shows this PC's address in the Wi-Fi section, to type on the phone if it can't find the PC.
+- PC app: accepts the phone's code even when it asked for the PC more than once.
+
 ## 1.0.1
 
 - **Phone app:** new app ID `io.github.jainagle.penlink`, ready for app stores. Android treats this as a different app, so if you installed 1.0.0, uninstall it first. Your settings start fresh.

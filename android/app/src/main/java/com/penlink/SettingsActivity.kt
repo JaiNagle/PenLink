@@ -64,6 +64,10 @@ class Prefs(context: Context) {
     var wifiHost: String
         get() = sp.getString("host", "") ?: ""
         set(v) = sp.edit { putString("host", v) }
+    // The PC found last time, tried directly first so reconnecting doesn't depend on broadcasts.
+    var lastPcHost: String
+        get() = sp.getString("lastPcHost", "") ?: ""
+        set(v) = sp.edit { putString("lastPcHost", v) }
     var pairingCode: String
         get() = sp.getString("pairingCode", "") ?: ""
         set(v) = sp.edit { putString("pairingCode", v) }

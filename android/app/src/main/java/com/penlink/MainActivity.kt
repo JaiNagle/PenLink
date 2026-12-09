@@ -2,6 +2,8 @@ package com.penlink
 
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -9,6 +11,7 @@ import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.ComposeView
 import com.penlink.ui.PenLinkTheme
@@ -100,12 +103,36 @@ class MainActivity : ComponentActivity(), LinkListener {
         rail.showDebug = prefs.showDebug
         rail.linkName = if (prefs.useWifi) "Wi-Fi" else "USB"
 
-        val l = if (prefs.useWifi) WifiLink(this, prefs.wifiHost, prefs.pairingCode) else UsbLink(this)
+        pad.post(ticker)
+        if (prefs.useWifi && !hasLocalNetworkAccess()) {
+            // The permission dialog pauses this screen; onResume runs again when it closes.
+            if (!askedLocalNetwork) {
+                askedLocalNetwork = true
+                localNetworkRequest.launch(LOCAL_NETWORK)
+            } else {
+                onStatus("Allow \"Nearby devices\" for Wi-Fi", false)
+            }
+            return
+        }
+
+        val l = if (prefs.useWifi) WifiLink(this, prefs.wifiHost, prefs.pairingCode, prefs.lastPcHost) else UsbLink(this)
         link = l
         pad.sink = l::send
         l.start()
-        pad.post(ticker)
     }
+
+    // Android 17 asks the user before an app may talk to other devices on the Wi-Fi network.
+    private var askedLocalNetwork = false
+    private val localNetworkRequest = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted) Toast.makeText(
+            this,
+            "PenLink needs \"Nearby devices\" to reach your PC over Wi-Fi. Allow it in phone Settings → Apps → PenLink → Permissions, or use USB.",
+            Toast.LENGTH_LONG,
+        ).show()
+    }
+
+    private fun hasLocalNetworkAccess() = Build.VERSION.SDK_INT < 37 ||
+        checkSelfPermission(LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
 
     override fun onPause() {
         super.onPause()
@@ -155,5 +182,13 @@ class MainActivity : ComponentActivity(), LinkListener {
 
     override fun onRtt(ms: Double) {
         rttMs = ms
+    }
+
+    override fun onPcFound(host: String) {
+        if (host != prefs.lastPcHost) prefs.lastPcHost = host
+    }
+
+    private companion object {
+        const val LOCAL_NETWORK = "android.permission.ACCESS_LOCAL_NETWORK"
     }
 }

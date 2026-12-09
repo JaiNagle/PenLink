@@ -7,6 +7,7 @@ import java.net.DatagramPacket
 import java.net.DatagramSocket
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.net.NetworkInterface
 import java.net.Socket
 import java.net.SocketTimeoutException
 import java.util.concurrent.ArrayBlockingQueue
@@ -17,6 +18,8 @@ interface LinkListener {
     fun onStatus(text: String, connected: Boolean)
     fun onConfig(aspect: Float)
     fun onRtt(ms: Double)
+    /** Wi-Fi only: the PC answered from this address. */
+    fun onPcFound(host: String) {}
 }
 
 /**
@@ -154,7 +157,12 @@ class UsbLink(listener: LinkListener) : Link(listener) {
  * asking [manualHost] directly), then signs every message with the pairing code so
  * the PC knows it really comes from this phone.
  */
-class WifiLink(listener: LinkListener, private val manualHost: String, pairingCode: String) : Link(listener) {
+class WifiLink(
+    listener: LinkListener,
+    private val manualHost: String,
+    pairingCode: String,
+    private val lastHost: String = "",
+) : Link(listener) {
     private val key = Protocol.pairingKey(pairingCode.trim())
     private val hasCode = pairingCode.trim().length == 6
     @Volatile private var socket: DatagramSocket? = null
@@ -170,15 +178,23 @@ class WifiLink(listener: LinkListener, private val manualHost: String, pairingCo
             listener.onStatus("Enter the pairing code in Settings", false)
             return
         }
+        var misses = 0
         while (running) {
             try {
                 DatagramSocket().use { s ->
                     socket = s
                     s.broadcast = true
                     // Keep showing "Wrong pairing code" while retrying, rather than flickering.
-                    if (SystemClock.elapsedRealtime() - lastAuthFailure > 10_000)
-                        listener.onStatus(if (manualHost.isNotBlank()) "Connecting to ${manualHost.trim()}" else "Searching for PC", false)
-                    val found = discover(s) ?: return@use
+                    // After a few tries without an answer, say so instead of "Searching" forever.
+                    if (SystemClock.elapsedRealtime() - lastAuthFailure > 10_000) listener.onStatus(when {
+                        misses >= 5 && manualHost.isNotBlank() -> "No reply from ${manualHost.trim()}"
+                        misses >= 5 -> "PC not found. Is PenLink open on it?"
+                        manualHost.isNotBlank() -> "Connecting to ${manualHost.trim()}"
+                        else -> "Searching for PC"
+                    }, false)
+                    val found = discover(s)
+                    if (found == null) { misses++; return@use }
+                    misses = 0
                     lastReply = SystemClock.elapsedRealtime()
                     queue.clear()
                     startReader(s)
@@ -194,23 +210,62 @@ class WifiLink(listener: LinkListener, private val manualHost: String, pairingCo
     }
 
     private fun discover(s: DatagramSocket): Pair<InetSocketAddress, ByteArray>? {
-        s.soTimeout = 1000
-        val to = if (manualHost.isNotBlank()) InetAddress.getByName(manualHost.trim())
-            else InetAddress.getByName("255.255.255.255")
-        s.send(DatagramPacket(Protocol.DISCOVERY_QUERY, Protocol.DISCOVERY_QUERY.size, to, Protocol.DISCOVERY_PORT))
+        // Ask one address at a time and stop at the first answer. Each query makes the PC
+        // issue a new nonce (and PenLink 1.0.x PCs keep only the latest), so querying
+        // several at once could leave us signing with a nonce the PC has already replaced.
+        val targets = discoveryTargets()
+        val wait = if (targets.size > 1) 400L else 1000L
+        for (to in targets) {
+            if (!running) return null
+            try {
+                s.send(DatagramPacket(Protocol.DISCOVERY_QUERY, Protocol.DISCOVERY_QUERY.size, to, Protocol.DISCOVERY_PORT))
+            } catch (_: Exception) {
+                continue // e.g. this broadcast address isn't allowed: try the next one
+            }
+            awaitReply(s, wait)?.let { return it }
+        }
+        return null
+    }
+
+    private fun awaitReply(s: DatagramSocket, waitMs: Long): Pair<InetSocketAddress, ByteArray>? {
         val buf = ByteArray(64)
         val reply = DatagramPacket(buf, buf.size)
-        val deadline = SystemClock.elapsedRealtime() + 1000
-        while (running && SystemClock.elapsedRealtime() < deadline) {
+        val deadline = SystemClock.elapsedRealtime() + waitMs
+        while (running) {
+            val left = deadline - SystemClock.elapsedRealtime()
+            if (left <= 0) return null
+            s.soTimeout = left.toInt()
             try {
                 s.receive(reply)
             } catch (_: SocketTimeoutException) {
                 return null
             }
             val d = Protocol.parseDiscoveryReply(buf, reply.length) ?: continue
+            reply.address.hostAddress?.let { listener.onPcFound(it) }
             return InetSocketAddress(reply.address, d.port) to d.nonce
         }
         return null
+    }
+
+    /**
+     * Where to ask "is a PenLink PC there?". A typed-in address is used on its own.
+     * Otherwise: the PC found last time, then each network's own broadcast address
+     * (e.g. 192.168.1.255), then the all-networks broadcast. Some routers drop one
+     * kind of broadcast but pass the other.
+     */
+    private fun discoveryTargets(): List<InetAddress> {
+        if (manualHost.isNotBlank()) return listOf(InetAddress.getByName(manualHost.trim()))
+        val targets = LinkedHashSet<InetAddress>()
+        if (lastHost.isNotBlank()) try { targets += InetAddress.getByName(lastHost) } catch (_: Exception) {}
+        try {
+            for (nif in NetworkInterface.getNetworkInterfaces()) {
+                if (!nif.isUp || nif.isLoopback || nif.isVirtual) continue
+                for (a in nif.interfaceAddresses) a.broadcast?.let { targets += it }
+            }
+        } catch (_: Exception) {
+        }
+        targets += InetAddress.getByName("255.255.255.255")
+        return targets.toList()
     }
 
     private fun sendLoop(s: DatagramSocket, target: InetSocketAddress, signer: Protocol.Signer) {
