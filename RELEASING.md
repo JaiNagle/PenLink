@@ -40,6 +40,7 @@ Android only installs an update if it is signed with the same key as the version
    - `SHA256SUMS.txt`
 3. Test on a real phone: draw with pressure, hover, the side button and Wi-Fi pairing.
 4. Publish a GitHub release with the files from `dist\`.
+5. Update the store listings (changelog file, winget manifest): see [packaging/LISTINGS.md](packaging/LISTINGS.md).
 
 ## Known release caveats
 

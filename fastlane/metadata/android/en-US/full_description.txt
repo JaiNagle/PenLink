@@ -1,0 +1,20 @@
+<p>PenLink turns an Android phone with a stylus, such as a Samsung Galaxy S Pen phone, into a drawing tablet for your Windows PC. Draw on the phone while you look at your monitor, like a Wacom-style pen tablet.</p>
+
+<p>Windows sees a real pen, so it works in Krita, Photoshop, Clip Studio Paint, GIMP, OneNote, Whiteboard and any other app that supports Windows Ink.</p>
+
+<p><b>Features</b></p>
+<ul>
+<li>Pressure, tilt and hover (the brush cursor follows the pen without touching)</li>
+<li>S Pen side button as right-click or eraser</li>
+<li>USB connection with very low delay (a few milliseconds)</li>
+<li>Wi-Fi connection protected by a pairing code</li>
+<li>Palm rejection: fingers are ignored unless you allow them</li>
+<li>Drawing area matched to your monitor's shape, so circles stay round</li>
+<li>Left-handed mode, optional ink preview, dark theme</li>
+</ul>
+
+<p><b>You also need the free PenLink app for Windows</b> (Windows 10 or 11), from https://github.com/JaiNagle/PenLink/releases. No drivers to install.</p>
+
+<p><b>Privacy:</b> no accounts, ads or analytics. The phone talks only to your own PC.</p>
+
+<p>USB mode uses Android's USB debugging. The setup guide in the app walks you through turning it on.</p>

@@ -59,6 +59,10 @@ Get both files from the [**Releases page**](../../releases/latest):
 
 Each release also includes `SHA256SUMS.txt` if you want to check the downloads.
 
+**Want automatic updates on your phone?** Add PenLink to [Obtainium](https://github.com/ImranR98/Obtainium), which installs new releases straight from GitHub:
+
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/JaiNagle/PenLink"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+
 ## 🚀 Setup
 
 Setting up takes about 5 minutes the first time and is instant after that.

@@ -1,0 +1,5 @@
+First release.
+• Pressure, tilt, hover, side button and eraser
+• USB and Wi-Fi (with pairing code)
+• Palm rejection, left-handed mode, ink preview
+• Material 3 Expressive design

@@ -1,0 +1,31 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
+PackageIdentifier: JaiNagle.PenLink
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: Jai Nagle
+PublisherUrl: https://github.com/JaiNagle
+PublisherSupportUrl: https://github.com/JaiNagle/PenLink/issues
+PackageName: PenLink
+PackageUrl: https://github.com/JaiNagle/PenLink
+License: GPL-3.0-or-later
+LicenseUrl: https://github.com/JaiNagle/PenLink/blob/main/LICENSE
+Copyright: © 2026 PenLink contributors
+ShortDescription: Use an Android phone and its stylus as a pressure-sensitive drawing tablet for Windows.
+Description: |-
+  PenLink turns an Android phone with a stylus (such as a Samsung Galaxy S Pen phone) into a drawing tablet for your PC.
+  Windows sees a real pen with pressure, tilt, hover, a side button and an eraser, so it works in Krita, Photoshop, Clip Studio Paint, GIMP, OneNote and any other app that supports Windows Ink.
+  Connect over USB for the lowest delay, or over Wi-Fi protected by a pairing code. No drivers, no account and nothing sent to the internet.
+  This package is the Windows app; install the PenLink Android app on your phone from the project's GitHub releases.
+Moniker: penlink
+Tags:
+- drawing-tablet
+- pen
+- stylus
+- s-pen
+- windows-ink
+- krita
+- android
+- open-source
+ReleaseNotesUrl: https://github.com/JaiNagle/PenLink/releases/tag/v1.0.0
+ManifestType: defaultLocale
+ManifestVersion: 1.10.0
