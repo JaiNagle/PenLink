@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 - **Fixed: Wi-Fi didn't connect on Android 17.** Android 17 needs the "Nearby devices" permission to reach other devices on the network. The phone app now asks for it in Wi-Fi mode, and says so if it isn't allowed.
 - Phone app: finds the PC more reliably. It tries the PC it found last time first, then the network's own broadcast address, then the general one.

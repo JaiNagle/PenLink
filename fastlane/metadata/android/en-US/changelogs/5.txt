@@ -1,0 +1,3 @@
+Fixed Wi-Fi on Android 17: PenLink now asks for the "Nearby devices" permission it needs to reach your PC.
+• Finds the PC more reliably and remembers it
+• Says "PC not found" instead of searching forever

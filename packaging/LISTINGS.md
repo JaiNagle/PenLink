@@ -43,7 +43,7 @@ F-Droid builds the app from source and signs it with **its own key**. So the F-D
 2. Add [`fdroid/io.github.jainagle.penlink.yml`](fdroid/io.github.jainagle.penlink.yml) as `metadata/io.github.jainagle.penlink.yml`.
 3. Run `fdroid lint io.github.jainagle.penlink` and `fdroid build io.github.jainagle.penlink`. The [F-Droid quick start](https://f-droid.org/docs/Submitting_to_F-Droid_Quick_Start_Guide/) explains how, and a Docker image makes it easier on Windows. Then open a merge request.
 
-The recipe builds the `v1.0.1` tag, which is the first version with the app ID `io.github.jainagle.penlink` and the store text in `fastlane/metadata/`. Publish that release before submitting to IzzyOnDroid or F-Droid. Version 1.0.0 used the old ID `com.penlink` and must not be listed.
+The recipe builds the `v1.0.2` tag. Version 1.0.1 was the first with the app ID `io.github.jainagle.penlink` and the store text in `fastlane/metadata/`. Version 1.0.0 used the old ID `com.penlink` and must not be listed.
 
 ## Updating the metadata for a new release
 
