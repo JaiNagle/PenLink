@@ -14,10 +14,10 @@ Then in **Settings → General → Social preview**, upload a 1280×640 image (f
 
 ## winget (Windows Package Manager)
 
-Manifests: [`winget/manifests/j/JaiNagle/PenLink/1.0.0/`](winget/manifests/j/JaiNagle/PenLink/1.0.0/). They pass `winget validate`.
+Manifests: [`winget/manifests/j/JaiNagle/PenLink/1.0.2/`](winget/manifests/j/JaiNagle/PenLink/1.0.2/). They pass `winget validate`.
 
 1. Fork [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs).
-2. Copy the `manifests/j/JaiNagle/PenLink/1.0.0` folder into the same path in your fork.
+2. Copy the `manifests/j/JaiNagle/PenLink/1.0.2` folder into the same path in your fork.
 3. Open a pull request. A bot installs and checks the package, and then a moderator merges it. This usually takes a few days.
 
 After that, anyone can run `winget install JaiNagle.PenLink`.

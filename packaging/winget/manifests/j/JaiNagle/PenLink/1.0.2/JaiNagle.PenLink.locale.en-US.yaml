@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.10.0.schema.json
 PackageIdentifier: JaiNagle.PenLink
-PackageVersion: 1.0.0
+PackageVersion: 1.0.2
 PackageLocale: en-US
 Publisher: Jai Nagle
 PublisherUrl: https://github.com/JaiNagle
@@ -26,6 +26,6 @@ Tags:
 - krita
 - android
 - open-source
-ReleaseNotesUrl: https://github.com/JaiNagle/PenLink/releases/tag/v1.0.0
+ReleaseNotesUrl: https://github.com/JaiNagle/PenLink/releases/tag/v1.0.2
 ManifestType: defaultLocale
 ManifestVersion: 1.10.0

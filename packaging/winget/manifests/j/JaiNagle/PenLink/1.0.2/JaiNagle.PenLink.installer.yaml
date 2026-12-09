@@ -1,14 +1,14 @@
 # yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.10.0.schema.json
 PackageIdentifier: JaiNagle.PenLink
-PackageVersion: 1.0.0
+PackageVersion: 1.0.2
 InstallerType: portable
 Commands:
 - penlink
 MinimumOSVersion: 10.0.19041.0
-ReleaseDate: 2026-12-08
+ReleaseDate: 2026-12-09
 Installers:
 - Architecture: x64
-  InstallerUrl: https://github.com/JaiNagle/PenLink/releases/download/v1.0.0/PenLink-1.0.0-windows-x64.exe
-  InstallerSha256: 4372D0757008B2B55E8EED352BE60085252C45F5D7FA0C38883C8CAB335064B7
+  InstallerUrl: https://github.com/JaiNagle/PenLink/releases/download/v1.0.2/PenLink-1.0.2-windows-x64.exe
+  InstallerSha256: 0F3AF847BF619A06C85585A0B5B057E68F7610896548659B1E9107662717C7D4
 ManifestType: installer
 ManifestVersion: 1.10.0
